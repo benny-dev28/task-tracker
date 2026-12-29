@@ -89,22 +89,20 @@ $('side').onclick=()=>{slim=!root.classList.contains('slim');try{localStorage.se
 const sameDay=ms=>!!ms&&iso(new Date(ms))===today();
 const progress=()=>{const did=tasks.filter(t=>t.done?sameDay(t.doneAt):sameDay(t.last)).length,left=tasks.filter(t=>!t.done&&(late(t)||t.due===today())).length;return{did,left,all:did+left}};
 function hero(){
-  const h=new Date().getHours();$('hero').dataset.t=h<5||h>=20?'night':h<10?'morning':h<17?'day':'evening';
+  const d=new Date(),h=d.getHours(),now=today(),p=progress(),dial=$('dial'),[big,small]=[dial.children[1],dial.children[2]];
   setText($('hi'),h<5||h>=17?'Good evening':h<12?'Good morning':'Good afternoon');
-  const p=progress(),el=$('prog');el.hidden=!p.all;
-  setText(el.children[0],p.left?`${p.did} of ${p.all} done today`:'All done for today');el.children[1].children[0].style.width=(p.all?p.did/p.all*100:0)+'%';
+  setText($('date'),fmt(now,{weekday:'long',day:'numeric',month:'long'}));
+  // Watch dial: the dot is the hour hand, the arc is how much of today is done
+  $('hand').style.transform=`rotate(${(h%12+d.getMinutes()/60)*30}deg)`;
+  const arc=dial.querySelector('.arc');arc.style.strokeDasharray=`${p.all?p.did/p.all*100:0} 100`;arc.classList.toggle('none',!p.did);
+  dial.classList.toggle('full',p.all>0&&!p.left);
+  setText(big,p.all?`${p.did}/${p.all}`:String(d.getDate()));setText(small,p.all?'done':fmt(now,{month:'long'}));
+  dial.setAttribute('aria-label',p.all?`${p.did} of ${p.all} done today`:'Nothing due today');
+  // The next thing coming up
+  const n=tasks.filter(t=>!t.done&&t.due&&!late(t)).sort(order)[0],b=$('next');b.hidden=!n;
+  if(n){setText(b.children[1],n.title);setText(b.children[2],dueText(n));b.onclick=()=>edit(n.id)}
 }
-// Small celebration when something is finished
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function burst(el,n){
-  if(calm.matches||!el?.animate)return;
-  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,C=['#3d5af1','#ffc64a','#ff6f61','#22b8a0','#d6488c'];
-  for(let i=0;i<n;i++){
-    const s=document.createElement('span'),a=Math.random()*Math.PI*2,d=(n>20?90:34)+Math.random()*(n>20?170:46);
-    s.className='bit';s.style.cssText=`left:${x}px;top:${y}px;background:${C[i%5]};border-radius:${i%2?'50%':'2px'}`;document.body.append(s);
-    s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+(n>20?120:26)}px) rotate(${Math.random()*540}deg) scale(.4)`,opacity:0}],{duration:(n>20?1100:650)+Math.random()*300,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>s.remove();
-  }
-}
 
 const navs=new Map();
 function navBtn(k,name,icon,count){
@@ -133,7 +131,7 @@ function render(){
   hero();
   if(!loaded)return;
   const lateN=open.filter(late).length,td=open.filter(t=>t.due===now&&!late(t)).length;
-  setText($('sum'),fmt(now,{weekday:'long',day:'numeric',month:'long'})+(open.length?'. '+([td&&`${td} due today`,lateN&&`${lateN} overdue`].filter(Boolean).join(', ')||'Nothing due today'):''));
+  setText($('sum'),[td&&`${td} due today`,lateN&&`${lateN} overdue`].filter(Boolean).join(', ')||'Nothing due today');
   // Search looks through everything, whichever view is open
   const seen=tasks.filter(t=>q?(t.title+' '+t.notes+' '+t.list).toLowerCase().includes(q):inSel(t,sel)),op=seen.filter(t=>!t.done).sort(order),dn=seen.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   G.forEach(([k])=>{const s=$('g-'+k),x=op.filter(t=>group(t)===k);s.hidden=!x.length;setText(s.querySelector('h2 span'),String(x.length));place(s.querySelector('ul'),x.map(row))});
@@ -178,11 +176,10 @@ async function toggle(id){
   const li=rows.get(id)?.li,n=li?.nextElementSibling||li?.previousElementSibling;after=n?.querySelector('.tick')||null;
   if(t.done){patch(id,{done:false,doneAt:0});return}
   busy.add(id);quiet(id);
-  if(li?.isConnected){li.classList.add('going');burst(li.querySelector('.tick'),14);if(!calm.matches)await new Promise(r=>setTimeout(r,420))}
+  if(li?.isConnected){li.classList.add('going');if(!calm.matches)await new Promise(r=>setTimeout(r,420))}
   const d=t.rep?nextDue(t):'',ok=await patch(id,t.rep?{due:d,last:Date.now()}:{done:true,doneAt:Date.now()});
   li?.classList.remove('going');busy.delete(id);if(!ok)return;
   const p=progress(),all=!p.left&&p.did>1&&(late(t)||t.due===today());
-  if(all)burst($('hero'),60);
   toast(t.rep?`Done. Next one is due ${short(d)}.`:all?'That’s everything for today. Nice work!':'Task done.',()=>patch(id,t.rep?{due:t.due,last:t.last}:{done:false,doneAt:0}));
 }
 
