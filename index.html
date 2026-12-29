@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' data:;object-src 'none';base-uri 'none';form-action 'none'">
+<title>Task tracker</title>
+<meta name="description" content="A simple, free task tracker. Keep track of your tasks and deadlines, see what is due today and what is overdue. No sign-up needed.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Task tracker">
+<meta property="og:description" content="Keep track of your tasks and deadlines. No sign-up needed.">
+<meta property="og:url" content="https://benny-dev28.github.io/task-tracker/">
+<meta property="og:image" content="https://benny-dev28.github.io/task-tracker/icons/icon-512.png">
+<link rel="canonical" href="https://benny-dev28.github.io/task-tracker/">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tasks">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="js/theme.js"></script>
+<link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript>Task tracker needs JavaScript. Please turn it on and reload the page.</noscript>
+<svg hidden><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-all" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></symbol>
+<symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></symbol>
+<symbol id="i-soon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-late" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+<symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8.500 12.200l2.500 2.500 4.500-5"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+<div class="logo"><span><svg aria-hidden="true"><use href="#i-check"/></svg></span>Tasks</div>
+<div class="search"><svg aria-hidden="true"><use href="#i-find"/></svg><input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks"></div>
+<div id="mode" role="group" aria-label="Colour mode"><button type="button" data-m="light"><svg aria-hidden="true"><use href="#i-sun"/></svg>Light</button><button type="button" data-m="dark"><svg aria-hidden="true"><use href="#i-moon"/></svg>Dark</button></div>
+</div></header>
+<div class="wrap page">
+<nav aria-label="Views"><div id="views"></div><h2 id="lh" hidden>Lists</h2><div id="mine"></div></nav>
+<main>
+<div class="top"><div><h1 id="h">All tasks</h1><p id="sum" role="status">Loading your tasks…</p></div><button class="main" id="new" title="Shortcut: N" disabled><svg aria-hidden="true"><use href="#i-plus"/></svg>Add task</button></div>
+<div id="week" role="group" aria-label="Show one day"></div>
+<p id="msg" role="status" hidden></p>
+<div id="groups"></div>
+<section id="g-done" hidden><h2>Completed<span></span></h2><ul></ul><button class="ghost warn" id="clear">Delete all completed</button></section>
+<div id="empty" hidden><svg viewBox="0 0 120 104" aria-hidden="true"><ellipse cx="60" cy="97" rx="42" ry="5" fill="var(--line)"/><rect x="28" y="12" width="64" height="82" rx="10" fill="#3d5af1"/><rect x="35" y="21" width="50" height="66" rx="5" fill="#fff"/><rect x="46" y="6" width="28" height="14" rx="6" fill="#ffc64a"/><g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 36l4 4 7-8M42 54l4 4 7-8" stroke="#3d5af1"/><path d="M60 37h17M60 55h13M60 73h17" stroke="#d5d9e8"/></g><circle cx="47" cy="73" r="4.500" fill="none" stroke="#c3c8da" stroke-width="3"/></svg><strong></strong><p></p></div>
+<footer id="foot" hidden><p>Your tasks are saved in this browser, on this device only. Download a backup now and then to keep them safe.</p><div><button type="button" id="save">Download backup</button><button type="button" id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" aria-label="Backup file" hidden></div></footer>
+</main></div>
+<dialog id="dlg" aria-labelledby="dlg-h"><div class="dh"><h2 id="dlg-h">New task</h2><button type="button" id="e-no" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<form id="edit" autocomplete="off">
+<label class="w">Task<input id="e-title" name="title" maxlength="300" placeholder="What needs doing?" required></label>
+<label>Deadline<input id="e-due" name="due" type="date"></label>
+<label>Time<input id="e-time" name="time" type="time"></label>
+<div class="pick w"><button type="button" data-n="0">Today</button><button type="button" data-n="1">Tomorrow</button><button type="button" data-n="7">In a week</button><button type="button" data-n="">None</button></div>
+<fieldset class="w"><legend>Priority</legend><div class="seg"><label><input type="radio" name="pri" value="3"><span>Low</span></label><label><input type="radio" name="pri" value="2" checked><span>Normal</span></label><label><input type="radio" name="pri" value="1"><span>High</span></label></div></fieldset>
+<label>List<input id="e-list" name="list" list="lists" maxlength="40" placeholder="Work, Home…"></label>
+<label>Repeats<select id="e-rep" name="rep"><option value="">Never</option><option value="day">Every day</option><option value="week">Every week</option><option value="month">Every month</option></select></label>
+<label class="w">Notes<textarea id="e-notes" name="notes" maxlength="5000"></textarea></label>
+<p class="w warn" id="e-err" role="alert" hidden>That didn’t save. Check your connection and try again.</p>
+<div class="acts w"><button type="button" class="ghost warn" id="e-del">Delete</button><button class="main" id="e-go">Add task</button></div>
+</form><datalist id="lists"></datalist></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
