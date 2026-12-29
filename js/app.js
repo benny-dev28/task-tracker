@@ -92,7 +92,7 @@ function hero(){
   const h=new Date().getHours();$('hero').dataset.t=h<5||h>=20?'night':h<10?'morning':h<17?'day':'evening';
   setText($('hi'),h<5||h>=17?'Good evening':h<12?'Good morning':'Good afternoon');
   const p=progress(),el=$('prog');el.hidden=!p.all;
-  setText(el.children[0],p.left?`${p.did} of ${p.all} done today`:`All ${p.all} done today`);el.children[1].children[0].style.width=(p.all?p.did/p.all*100:0)+'%';
+  setText(el.children[0],p.left?`${p.did} of ${p.all} done today`:'All done for today');el.children[1].children[0].style.width=(p.all?p.did/p.all*100:0)+'%';
 }
 // Small celebration when something is finished
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -133,7 +133,7 @@ function render(){
   hero();
   if(!loaded)return;
   const lateN=open.filter(late).length,td=open.filter(t=>t.due===now&&!late(t)).length;
-  setText($('sum'),fmt(now,{weekday:'long',day:'numeric',month:'long'})+(open.length?'. '+([td&&`${td} due today`,lateN&&`${lateN} overdue`].filter(Boolean).join(', ')||'nothing due today'):''));
+  setText($('sum'),fmt(now,{weekday:'long',day:'numeric',month:'long'})+(open.length?'. '+([td&&`${td} due today`,lateN&&`${lateN} overdue`].filter(Boolean).join(', ')||'Nothing due today'):''));
   // Search looks through everything, whichever view is open
   const seen=tasks.filter(t=>q?(t.title+' '+t.notes+' '+t.list).toLowerCase().includes(q):inSel(t,sel)),op=seen.filter(t=>!t.done).sort(order),dn=seen.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   G.forEach(([k])=>{const s=$('g-'+k),x=op.filter(t=>group(t)===k);s.hidden=!x.length;setText(s.querySelector('h2 span'),String(x.length));place(s.querySelector('ul'),x.map(row))});
@@ -202,7 +202,7 @@ function drawAlarm(){
   box.querySelector('p').textContent=(t?dueText(t)||'Due now':'It will look and sound like this')+(more?`, and ${more} more`:'');
   $('a-done').hidden=!t;$('a-snooze').hidden=!t;
   document.title='Alarm: '+(t?t.title:'test');
-  ($('dlg').open?$('dlg'):$('bells').open?$('bells'):document.body).append(box);box.hidden=false;
+  ($('dlg').open?$('dlg'):$('bells').open?$('bells'):$('acct').open?$('acct'):document.body).append(box);box.hidden=false;
 }
 function ringFor(id){if(!ringing.includes(id))ringing.unshift(id);drawAlarm();if(sound)Alarms.ring()}
 function checkAlarms(){
@@ -222,7 +222,7 @@ function checkAlarms(){
 $('a-stop').onclick=()=>quiet(ringing[0]);
 $('a-done').onclick=()=>toggle(ringing[0]);
 $('a-snooze').onclick=()=>{const t=find(ringing[0]);if(!t)return;const log=heard();log[t.id]={k:keyOf(t),z:Date.now()+6e5};hear(log);quiet(t.id);toast('Snoozed for 10 minutes.')};
-for(const d of['dlg','bells'])$(d).addEventListener('close',()=>{if($('alarm').parentNode===$(d))document.body.append($('alarm'))});
+for(const d of['dlg','bells','acct'])$(d).addEventListener('close',()=>{if($('alarm').parentNode===$(d))document.body.append($('alarm'))});
 
 function bells(){
   const s=Alarms.state();
@@ -293,6 +293,7 @@ $('clear').onclick=async()=>{
 $('q').oninput=render;
 
 const fail=s=>{dead=s;$('msg').hidden=false;$('msg').textContent=s;if(!loaded)$('sum').textContent='Not connected'};
+if(typeof Account!=='undefined')Account.init();
 async function start(s){
   if(typeof s?.sel==='string'&&/^(all|today|soon|late|done|list:.+|day:\d{4}-\d\d-\d\d)$/.test(s.sel))sel=s.sel;
   if(s?.q)$('q').value=s.q;
@@ -328,7 +329,7 @@ function backup(){
       const got=JSON.parse(await f.text());if(got?.app!=='task-tracker'||!Array.isArray(got.tasks))throw 0;
       const good=got.tasks.filter(t=>t&&typeof t==='object'&&/^[\w-]{1,64}$/.test(t.id)).map(t=>clean({id:t.id,data:()=>t}));
       const before=Object.fromEntries(tasks.map(t=>[t.id,body(t)])),next={...before};good.forEach(t=>next[t.id]=body(t));
-      db.replace(next);toast(`${good.length} task${good.length===1?'':'s'} restored.`,()=>db.replace(before));
+      await db.replace(next);toast(`${good.length} task${good.length===1?'':'s'} restored.`,()=>db.replace(before));
     }catch(e){toast(e?.code==='quota_exceeded'?'This browser has no room for that backup.':'That file isn’t a Task tracker backup.')}
   };
 }

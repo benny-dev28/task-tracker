@@ -1,6 +1,6 @@
 # Task tracker
 
-A clean, simple task tracker that runs in the browser. No sign-up, no server, no build step.
+A clean, simple task tracker that runs in the browser. Use it straight away, or create an account to see the same tasks on every device. No build step.
 
 **Live site:** <https://benny-dev28.github.io/task-tracker/>
 
@@ -13,7 +13,11 @@ A clean, simple task tracker that runs in the browser. No sign-up, no server, no
 
 ## Where tasks are saved
 
-Tasks stay in the visitor's own browser (`localStorage`). They are not sent anywhere and do not sync between devices. Clearing site data removes them, and Safari can clear them after about seven days without a visit unless the site is added to the Home Screen. **Download backup** saves a copy and **Restore backup** brings it back.
+**Without an account**, tasks stay in the visitor's own browser (`localStorage`) and do not sync. Clearing site data removes them, and Safari can clear them after about seven days without a visit unless the site is added to the Home Screen.
+
+**With an account**, tasks are saved in a Supabase database and appear on every device the person logs in on. A copy stays on the device, and changes made offline are sent when the connection returns. Row level security in `supabase/schema.sql` limits each person to their own tasks. Logging out removes the copy from that device, and an account can be deleted from the account window.
+
+**Download backup** saves a copy either way, and **Restore backup** brings it back.
 
 ## Alarms
 
@@ -39,7 +43,11 @@ In the repository, open **Settings → Pages**, choose **Deploy from a branch**,
 | `css/style.css` | Layout and colours, including dark mode |
 | `js/app.js` | The app |
 | `js/alarms.js` | Alarm sound, notifications and Google Calendar links |
-| `js/store.js` | Saves tasks in the browser |
+| `js/store.js` | Saves tasks in the browser or the account |
+| `js/account.js` | Sign up, log in and the account window |
+| `js/config.js` | Address and public key of the database |
+| `supabase/schema.sql` | Database tables and privacy rules |
+| `vendor/` | Supabase browser library (MIT) |
 | `js/theme.js` | Applies light or dark mode before the page draws |
 | `sw.js`, `manifest.webmanifest` | Offline use and installing |
 
