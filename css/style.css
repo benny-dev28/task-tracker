@@ -167,7 +167,7 @@ nav h2{display:none}nav>div{display:flex;gap:8px;flex:none}
 nav button{width:auto;flex:none;background:var(--soft);gap:8px;padding:0 14px}nav button svg{width:18px;height:18px}nav button span{flex:none;max-width:160px}nav button b:empty{display:none}nav i{margin:0}
 #side{display:none}.slim nav button{padding:0 14px;gap:8px}.slim nav button span{display:block}.slim nav button b:not(:empty){display:block}.slim nav h2{display:none}.slim nav .alert::after{display:none}.slim .logo b{display:inline}.logo{padding:0}
 #hero{min-height:158px;padding:18px;border-radius:20px}#hi{font-size:22px}.c1{display:none}#hero>div{width:64%}#sum{font-size:14px}
-#alarm{top:12px;right:16px}.aa button{flex:1;padding:0 8px;white-space:nowrap}
+#alarm{top:12px;right:16px}.aa button{flex:auto;min-width:max-content;padding:0 8px;white-space:nowrap}
 .wrap{padding-inline:16px}nav{margin-inline:-16px;padding-inline:16px}
 header .wrap{grid-template-columns:minmax(0,1fr) auto}.search{grid-row:2;grid-column:span 2;max-width:none}
 #week{gap:6px;margin-block:20px 24px}#week button{height:80px;border-radius:14px}#week b{font-size:18px}
