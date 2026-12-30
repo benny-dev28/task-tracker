@@ -1,5 +1,5 @@
 // Lets the site open without internet: newest files when online, saved copies when not
-const CACHE='task-tracker-4';
+const CACHE='task-tracker-5';
 const FILES=['./','css/fonts.css','css/style.css','js/theme.js','js/config.js','js/store.js','js/account.js','vendor/supabase-2.120.1.js','js/alarms.js','js/app.js','manifest.webmanifest','icons/icon.svg',...[400,500,600].map(w=>`fonts/poppins-latin-${w}-normal.woff2`)];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 // The github.io address can be shared with other sites, so only clear this app's own caches

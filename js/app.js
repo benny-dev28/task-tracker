@@ -324,7 +324,7 @@ function backup(){
     try{
       if(f.size>5e6)throw 0;
       const got=JSON.parse(await f.text());if(got?.app!=='task-tracker'||!Array.isArray(got.tasks))throw 0;
-      const good=got.tasks.filter(t=>t&&typeof t==='object'&&/^[\w-]{1,64}$/.test(t.id)).map(t=>clean({id:t.id,data:()=>t}));
+      const good=got.tasks.filter(t=>t&&typeof t==='object'&&/^[\w-]{1,64}$/.test(t.id)&&t.id!=='__proto__').map(t=>clean({id:t.id,data:()=>t}));
       const before=Object.fromEntries(tasks.map(t=>[t.id,body(t)])),next={...before};good.forEach(t=>next[t.id]=body(t));
       await db.replace(next);toast(`${good.length} task${good.length===1?'':'s'} restored.`,()=>db.replace(before));
     }catch(e){toast(e?.code==='quota_exceeded'?'This browser has no room for that backup.':'That file isn’t a Task tracker backup.')}

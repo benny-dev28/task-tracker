@@ -23,7 +23,7 @@ const deviceStore=()=>{
 
 // Account tasks. A copy stays on the device, and changes wait in a queue until they reach
 // the account, so the list opens at once and works without internet.
-const cloudStore=(sb,uid,onState=()=>{})=>{
+const cloudStore=(sb,uid,onState=()=>{},onEnded=()=>{})=>{
   const KEY='task-cloud:'+uid,subs=new Set(),refused=new Map();let live=false,q=Promise.resolve(),again=0;
   const load=()=>{try{const s=readJson(KEY,{});return{rows:s.rows||{},ops:s.ops||[]}}catch{return{rows:{},ops:[]}}};
   const apply=(rows,op)=>{if(op.type==='delete')delete rows[op.id];else if(op.type==='set')rows[op.id]=op.data;else if(rows[op.id])rows[op.id]={...rows[op.id],...op.data};return rows};
@@ -34,11 +34,14 @@ const cloudStore=(sb,uid,onState=()=>{})=>{
   const send=op=>op.type==='set'?sb.from('tasks').upsert({user_id:uid,id:op.id,data:op.data},{onConflict:'user_id,id'})
     :op.type==='update'?sb.rpc('merge_task',{task_id:op.id,patch:op.data})
     :sb.from('tasks').delete().eq('user_id',uid).eq('id',op.id);
+  // The account refused this session (logged out elsewhere, or the second step is missing): keep everything and ask again
+  const ended=r=>/session ended|second step needed/.test(r.error?.message||'');
   const later=()=>{clearTimeout(again);again=setTimeout(sync,15000)};
   // True when everything waiting has been dealt with; false when it has to wait for a connection
   const flush=async()=>{
     for(let op;op=load().ops[0];){
       let r;try{r=await send(op)}catch{r={error:{},status:0}}
+      if(ended(r)){live=false;onEnded();return false}
       if(r.error&&(!r.status||r.status>=500||[401,408,429].includes(r.status))){live=false;later();return false}
       const s=load();s.ops=s.ops.filter(o=>o.u!==op.u);
       if(r.error||r.data===false)refused.set(op.u,r.error?.code==='54000'?'quota_exceeded':'refused');else apply(s.rows,op);
@@ -50,6 +53,7 @@ const cloudStore=(sb,uid,onState=()=>{})=>{
     const rows={};
     for(let from=0;;from+=1000){
       let r;try{r=await sb.from('tasks').select('id,data').eq('user_id',uid).order('id').range(from,from+999)}catch{r={error:{}}}
+      if(ended(r)){live=false;onEnded();return}
       if(r.error){live=false;later();return}
       r.data.forEach(t=>rows[t.id]=t.data);if(r.data.length<1000)break;
     }
@@ -71,6 +75,8 @@ const cloudStore=(sb,uid,onState=()=>{})=>{
   addEventListener('online',sync);addEventListener('offline',()=>{live=false;tell()});
   addEventListener('visibilitychange',()=>document.hidden||sync());setInterval(()=>document.hidden||sync(),60000);
   return{sync,waiting:()=>load().ops.length,forget:()=>localStorage.removeItem(KEY),
+    // Session over: clear the readable copy, keep only changes that haven't been sent
+    lock(){const s=load();if(s.ops.length)writeJson(KEY,{rows:{},ops:s.ops});else localStorage.removeItem(KEY)},
     async replace(next){
       const now=view(),ops=[];
       for(const id in next)if(JSON.stringify(next[id])!==JSON.stringify(now[id]))ops.push({type:'set',id,data:next[id]});

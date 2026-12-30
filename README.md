@@ -19,6 +19,15 @@ A clean, simple task tracker that runs in the browser. Use it straight away, or 
 
 **Download backup** saves a copy either way, and **Restore backup** brings it back.
 
+## Security
+
+- The database only lets a signed-in person reach their own tasks (row level security).
+- A strict content security policy allows only the site's own scripts, styles and fonts, and the database address.
+- New passwords need at least 10 characters and are checked against known leaks. Only the first five characters of the password's fingerprint are sent to haveibeenpwned.com.
+- Changing the password or deleting the account asks for the current password. A password change logs out other devices.
+- Logins are never accepted from a link, and the page refuses to run inside other sites.
+- The key in `js/config.js` is a publishable one and is safe to be public. Never add a `service_role` or secret key to this repository.
+
 ## Alarms
 
 Alarms ring while the page is open, including in a background tab once notifications are allowed. A site without a server cannot ring when it is closed, so tasks can be added to Google Calendar, which then sends its own reminders. **Add to Google Calendar** opens Google with the task filled in; nothing is sent until it is pressed.

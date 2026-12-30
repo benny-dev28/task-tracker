@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' data:;connect-src 'self' https://phdisncihbcptpbzyvyq.supabase.co wss://phdisncihbcptpbzyvyq.supabase.co;object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';font-src 'self';img-src 'self' data:;connect-src 'self' https://phdisncihbcptpbzyvyq.supabase.co wss://phdisncihbcptpbzyvyq.supabase.co https://api.pwnedpasswords.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Task tracker</title>
 <meta name="description" content="A simple, free task tracker. Keep track of your tasks and deadlines, see what is due today and what is overdue. No sign-up needed.">
 <meta name="theme-color" content="#ffffff">
@@ -86,14 +87,17 @@
 <form id="ac-form"><div id="ac-tabs" class="two"><button type="button" data-a="in">Log in</button><button type="button" data-a="up">Sign up</button></div>
 <label>Email<input id="ac-mail" type="email" autocomplete="email" maxlength="254" required></label>
 <label>Password<span class="pw"><input id="ac-pass" type="password" autocomplete="current-password" maxlength="72" required><button type="button" id="ac-see" aria-label="Show password">Show</button></span></label>
-<p class="tip" id="ac-hint">Use at least 8 characters, and keep your password somewhere safe: resetting it by email isn’t available yet. We store your email and your tasks, and only you can see your tasks.</p>
+<p class="tip" id="ac-hint">Use at least 10 characters. A few random words work well. Keep it somewhere safe: resetting it by email isn’t available yet. We store your email and your tasks, and only you can see your tasks.</p>
 <button class="main" id="ac-go">Log in</button></form>
 <div id="ac-move" hidden><p id="ac-n"></p><button type="button" class="main" id="ac-yes">Move them to my account</button><button type="button" class="ghost" id="ac-no">Leave them on this device</button></div>
+<form id="ac-code" hidden><p>Open your authenticator app and enter the 6-digit code for Task tracker.</p><label>Code<input id="cd-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label><button class="main">Continue</button><button type="button" class="ghost" id="cd-other">Use a different account</button></form>
 <div id="ac-me" hidden><div class="set"><div><strong id="ac-email"></strong><p id="ac-state"></p></div><button type="button" class="ghost" id="ac-out">Log out</button></div>
-<div class="set"><div><strong>Password</strong></div><button type="button" class="ghost" id="ac-change">Change</button></div>
-<form id="ac-new" hidden><label>New password<input id="ac-newp" type="password" autocomplete="new-password" maxlength="72" required></label><button class="main">Save password</button></form>
-<div class="set"><div><strong>Delete account</strong><p>Removes your account and all its tasks for good</p></div><button type="button" class="ghost warn" id="ac-del">Delete</button></div>
-<div id="ac-sure" hidden><p>Delete your account and every task in it? This can’t be undone.</p><button type="button" class="ghost" id="ac-keep">Keep my account</button><button type="button" class="ghost warn" id="ac-gone">Yes, delete everything</button></div></div>
+<div class="set"><div><strong>Password</strong><p>Changing it logs out your other devices</p></div><button type="button" class="ghost" data-do="password">Change</button></div>
+<div class="set" hidden><div><strong>Two-step login</strong><p id="ac-two"></p></div><button type="button" class="ghost" id="ac-twob">Turn on</button></div>
+<div class="set"><div><strong>All devices</strong><p>Log out everywhere, including here</p></div><button type="button" class="ghost" id="ac-all">Log out all</button></div>
+<div class="set"><div><strong>Delete account</strong><p>Removes your account and all its tasks for good</p></div><button type="button" class="ghost warn" data-do="delete">Delete</button></div></div>
+<form id="ac-check" hidden><p id="ck-why"></p><label>Current password<input id="ck-pass" type="password" autocomplete="current-password" maxlength="72" required></label><label id="ck-codel">Code from your authenticator app<input id="ck-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7"></label><label id="ck-newl">New password<input id="ck-new" type="password" autocomplete="new-password" maxlength="72"></label><button class="main" id="ck-go">Continue</button><button type="button" class="ghost" id="ck-back">Go back</button></form>
+<form id="ac-qr" hidden><p>Scan this with an authenticator app such as Google Authenticator, then enter the 6-digit code it shows.</p><img id="qr-img" alt="QR code for your authenticator app" width="180" height="180"><p>Can’t scan it? Enter this key instead: <code id="qr-key"></code></p><p class="tip">Save this key somewhere safe. It’s your way back in if you lose your phone.</p><label>Code<input id="qr-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label><button class="main">Turn on two-step login</button></form>
 <p id="ac-msg" role="status" hidden></p></dialog>
 <div id="alarm" hidden><div class="ah"><span class="shake"><svg aria-hidden="true"><use href="#i-bell"/></svg></span><div role="alert"><strong></strong><p></p></div></div><div class="aa"><button type="button" class="main" id="a-done">Mark done</button><button type="button" class="ghost" id="a-snooze">Snooze 10 min</button><button type="button" class="ghost" id="a-stop">Dismiss</button></div></div>
 <div id="toast" role="status" hidden><span></span><a target="_blank" rel="noopener noreferrer" hidden></a><button>Undo</button></div>
